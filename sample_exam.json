@@ -1,0 +1,53 @@
+{
+  "title": "Fullstack Development Assessment",
+  "description": "A comprehensive test covering React hooks, Node.js architecture, and database optimization.",
+  "startDate": "2026-04-01T10:00:00Z",
+  "endDate": "2026-04-01T12:00:00Z",
+  "questions": [
+    {
+      "text": "Which React hook is used to handle side effects?",
+      "type": "mcq",
+      "options": [
+        "useState",
+        "useEffect",
+        "useContext",
+        "useReducer"
+      ],
+      "correctAnswer": "useEffect",
+      "score": 5
+    },
+    {
+      "text": "Select all valid CSS display properties.",
+      "type": "multiSelect",
+      "options": [
+        "flex",
+        "grid",
+        "block",
+        "canvas",
+        "window"
+      ],
+      "correctAnswer": [
+        "flex",
+        "grid",
+        "block"
+      ],
+      "score": 10
+    },
+    {
+      "text": "True or False: Node.js is multi-threaded by default.",
+      "type": "trueFalse",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correctAnswer": "False",
+      "score": 3
+    },
+    {
+      "text": "Explain the concept of 'Hoisting' in JavaScript.",
+      "type": "text",
+      "correctAnswer": "Hoisting is a JavaScript mechanism where variables and function declarations are moved to the top of their containing scope during the compile phase.",
+      "score": 15
+    }
+  ]
+}
