@@ -192,7 +192,7 @@ const ExamList = () => {
                         <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
                           <UserIcon className="w-4 h-4" />
                         </div>
-                        <span className="text-sm font-medium text-slate-700">{exam.creator?.name || 'Unknown'}</span>
+                        <span className="text-sm font-medium text-slate-700">{exam.createdBy?.name || 'Unknown'}</span>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right">
