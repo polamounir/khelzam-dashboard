@@ -170,7 +170,14 @@ const ExamList = () => {
                           <FileText className="w-5 h-5" />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold text-slate-800">{exam.title}</p>
+                          <p className="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                            {exam.title}
+                            {exam.isDraft && (
+                              <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-amber-100 text-amber-700 border border-amber-200">
+                                Draft
+                              </span>
+                            )}
+                          </p>
                           <p className="text-xs text-slate-500 truncate max-w-[200px]">{exam.description || 'No description'}</p>
                         </div>
                       </div>

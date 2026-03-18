@@ -1,0 +1,30 @@
+{
+  "title": "Sample Exam JSON",
+  "description": "This is a sample exam imported from JSON containing MCQ, Multi-Select, and True/False questions.",
+  "startDate": "2026-03-20T10:00",
+  "endDate": "2026-03-20T12:00",
+  "isDraft": true,
+  "questions": [
+    {
+      "text": "What is the result of 5 * 8?",
+      "type": "mcq",
+      "options": ["35", "40", "45", "50"],
+      "correctAnswer": "40",
+      "score": 5
+    },
+    {
+      "text": "Which of the following are primary colors?",
+      "type": "multiSelect",
+      "options": ["Red", "Green", "Blue", "Yellow"],
+      "correctAnswer": ["Red", "Blue", "Yellow"],
+      "score": 10
+    },
+    {
+      "text": "The Sun is a planet.",
+      "type": "trueFalse",
+      "options": ["True", "False"],
+      "correctAnswer": "False",
+      "score": 5
+    }
+  ]
+}

@@ -10,7 +10,9 @@ import {
   Loader2,
   Upload,
   FileJson,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Trash2,
+  RotateCcw
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -22,6 +24,7 @@ import { uploadImage } from '../../store/slices/adminSlice';
 import ExamGeneralInfo from '../../components/exams/ExamGeneralInfo';
 import ExamBannerUpload from '../../components/exams/ExamBannerUpload';
 import QuestionItem from '../../components/exams/QuestionItem';
+import DraftResumeModal from '../../components/exams/DraftResumeModal';
 
 const questionSchema = z.object({
   id: z.string().optional().nullable(),
@@ -39,6 +42,7 @@ const examSchema = z.object({
   startDate: z.string().min(1, 'Start date is required'),
   endDate: z.string().min(1, 'End date is required'),
   image: z.string().optional().nullable(),
+  isDraft: z.boolean().optional().default(false),
   questions: z.array(questionSchema).min(1, 'At least one question is required'),
 })
 
@@ -49,6 +53,8 @@ const ExamForm = ({ initialData }) => {
   const { loading: examLoading, currentExam } = useSelector((state) => state.exams);
   const [imagePreview, setImagePreview] = useState(initialData?.image || null);
   const [isUploading, setIsUploading] = useState(false);
+  const [showDraftModal, setShowDraftModal] = useState(false);
+  const [pendingDraft, setPendingDraft] = useState(null);
   
   const {
     register,
@@ -66,9 +72,12 @@ const ExamForm = ({ initialData }) => {
       startDate: '',
       endDate: '',
       image: '',
+      isDraft: false,
       questions: [{ text: '', type: 'mcq', options: ['', ''], correctAnswer: '', score: 5, id: 'q' + Date.now() }],
     },
   });
+
+  const isSubmittingRef = React.useRef(false);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -86,20 +95,43 @@ const ExamForm = ({ initialData }) => {
       if (savedDraft) {
         try {
           const draft = JSON.parse(savedDraft);
-          reset(draft.form);
-          if (draft.imagePreview) {
-            setImagePreview(draft.imagePreview);
+          
+          // Check if draft has actual data before prompting
+          const hasData = draft.form?.title || draft.form?.description || (draft.form?.questions?.length > 1) || draft.form?.questions?.[0]?.text;
+          
+          if (hasData) {
+            setPendingDraft(draft);
+            setShowDraftModal(true);
           }
         } catch (e) {
           console.error('Failed to parse exam draft', e);
         }
       }
     }
-  }, [dispatch, id, reset]);
+  }, [dispatch, id]); // Removed reset from dependencies to avoid loop
+
+  const handleResumeDraft = () => {
+    if (pendingDraft) {
+      reset(pendingDraft.form);
+      if (pendingDraft.imagePreview) {
+        setImagePreview(pendingDraft.imagePreview);
+      }
+      toast.success('Draft resumed');
+    }
+    setShowDraftModal(false);
+    setPendingDraft(null);
+  };
+
+  const handleStartFresh = () => {
+    localStorage.removeItem('exam_creation_draft');
+    setShowDraftModal(false);
+    setPendingDraft(null);
+    toast.success('Started fresh');
+  };
 
   // Save draft to localStorage
   React.useEffect(() => {
-    if (!id) {
+    if (!id && !isSubmittingRef.current) {
       const draft = {
         form: formData,
         imagePreview: imagePreview
@@ -122,6 +154,7 @@ const ExamForm = ({ initialData }) => {
         title: currentExam.title || '',
         description: currentExam.description || '',
         image: currentExam.image || '',
+        isDraft: currentExam.isDraft || false,
         startDate: currentExam.startDate ? new Date(currentExam.startDate).toISOString().slice(0, 16) : '',
         endDate: currentExam.endDate ? new Date(currentExam.endDate).toISOString().slice(0, 16) : '',
         questions: (currentExam.questions || []).map(q => {
@@ -156,6 +189,7 @@ const ExamForm = ({ initialData }) => {
   }, [currentExam, id, reset]);
 
   const onSubmit = async (data) => {
+    isSubmittingRef.current = true;
     try {
       const formattedData = {
         ...data,
@@ -180,15 +214,42 @@ const ExamForm = ({ initialData }) => {
 
       if (id ? updateExam.fulfilled.match(result) : createExam.fulfilled.match(result)) {
         toast.success(`Exam ${id ? 'updated' : 'created'} successfully!`);
-        if (!id) {
-          localStorage.removeItem('exam_creation_draft');
-        }
+        // Force cleanup of draft
+        localStorage.removeItem('exam_creation_draft');
+        isSubmittingRef.current = false; // Reset just in case but we are navigating anyway
         navigate('/exams');
       } else {
+        isSubmittingRef.current = false;
         toast.error(result.payload || 'Failed to save exam');
       }
     } catch (error) {
+      isSubmittingRef.current = false;
       toast.error('An unexpected error occurred');
+    }
+  };
+
+  const resetAll = () => {
+    if (window.confirm('Are you sure you want to reset the entire form? This will clear all data and the saved draft.')) {
+      reset({
+        title: '',
+        description: '',
+        startDate: '',
+        endDate: '',
+        image: '',
+        isDraft: false,
+        questions: [{ text: '', type: 'mcq', options: ['', ''], correctAnswer: '', score: 5, id: 'q' + Date.now() }],
+      });
+      setImagePreview(null);
+      localStorage.removeItem('exam_creation_draft');
+      toast.success('Form reset successfully');
+    }
+  };
+
+  const resetQuestions = () => {
+    if (window.confirm('Are you sure you want to remove all questions? General information will be kept.')) {
+      // Use setValue with questions array directly
+      setValue('questions', [{ text: '', type: 'mcq', options: ['', ''], correctAnswer: '', score: 5, id: 'q' + Date.now() }]);
+      toast.success('Questions cleared');
     }
   };
 
@@ -283,6 +344,8 @@ const ExamForm = ({ initialData }) => {
                 if (values[i]?.startsWith('[') && values[i]?.endsWith(']')) {
                    try { q.correctAnswer = JSON.parse(values[i].replace(/'/g, '"')); }
                    catch(e) { q.correctAnswer = values[i]; }
+                } else if (values[i]?.includes(';')) {
+                  q.correctAnswer = values[i].split(';').map(v => v.trim());
                 } else {
                   q.correctAnswer = values[i];
                 }
@@ -296,16 +359,19 @@ const ExamForm = ({ initialData }) => {
 
         // --- VALIDATION LOGIC ---
         const validTypes = ['mcq', 'multiSelect', 'trueFalse', 'text'];
+        const normalizedValidTypes = validTypes.map(t => t.toLowerCase());
         const errors = [];
 
         const validatedQuestions = importedQuestions.map((q, index) => {
           const qNum = index + 1;
           if (!q.text) errors.push(`Question ${qNum}: Missing text`);
           
-          const type = (q.type || '').toLowerCase();
-          if (!validTypes.includes(type)) {
-            errors.push(`Question ${qNum}: Invalid type "${type}". Must be one of: ${validTypes.join(', ')}`);
+          const rawType = (q.type || '').toLowerCase();
+          if (!normalizedValidTypes.includes(rawType)) {
+            errors.push(`Question ${qNum}: Invalid type "${q.type}". Must be one of: ${validTypes.join(', ')}`);
           }
+
+          const type = normalizeType(rawType);
 
           if (['mcq', 'multiSelect'].includes(type)) {
             if (!q.options || q.options.length < 2) {
@@ -364,8 +430,13 @@ const ExamForm = ({ initialData }) => {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="flex items-center justify-between">
+    <div className="pb-32 animate-in fade-in duration-500">
+      <DraftResumeModal 
+        isOpen={showDraftModal}
+        onResume={handleResumeDraft}
+        onStartFresh={handleStartFresh}
+      />
+      <div className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-4">
           <button 
             onClick={() => navigate('/exams')}
@@ -399,7 +470,7 @@ const ExamForm = ({ initialData }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
         <div className="lg:col-span-1 space-y-6">
           <ExamGeneralInfo register={register} errors={errors} />
           <ExamBannerUpload 
@@ -440,23 +511,56 @@ const ExamForm = ({ initialData }) => {
               </button>
             </div>
           )}
+        </div>
+      </div>
 
-          <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-slate-100">
+      {/* Fixed Footer Action Bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-t border-slate-200 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => append({ text: '', type: 'mcq', options: ['', ''], correctAnswer: '', score: 5, id: 'q' + Date.now() })}
-              className="flex-1 flex items-center justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 px-6 py-3 rounded-xl font-bold transition-all"
+              className="flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 px-5 py-2.5 rounded-xl font-bold transition-all text-sm"
             >
-              <Plus className="w-5 h-5" />
-              Add Another Question
+              <Plus className="w-4 h-4" />
+              Add Question
             </button>
+            
+            {!id && (
+              <div className="hidden md:flex items-center gap-2 text-slate-400 text-xs font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
+                <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
+                Draft Saved Locally
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={resetQuestions}
+              className="flex items-center gap-2 text-slate-600 hover:text-red-600 hover:bg-red-50 px-4 py-2.5 rounded-xl font-bold transition-all text-sm group"
+            >
+              <RotateCcw className="w-4 h-4 text-slate-400 group-hover:text-red-500 transition-colors" />
+              Clear Questions
+            </button>
+            
+            <button
+              type="button"
+              onClick={resetAll}
+              className="flex items-center gap-2 text-slate-600 hover:text-red-600 hover:bg-red-50 px-4 py-2.5 rounded-xl font-bold transition-all text-sm group"
+            >
+              <Trash2 className="w-4 h-4 text-slate-400 group-hover:text-red-500 transition-colors" />
+              Reset All
+            </button>
+
             <button 
               onClick={handleSubmit(onSubmit)}
               disabled={examLoading || isUploading}
-              className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-indigo-200 disabled:opacity-50"
+              className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-2.5 rounded-xl font-bold transition-all shadow-lg shadow-indigo-100 disabled:opacity-50 text-sm"
             >
-              {examLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
-              {id ? 'Update Exam Now' : 'Create Exam Now'}
+              {examLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              {id ? 'Update Exam' : 'Create Exam'}
             </button>
           </div>
         </div>

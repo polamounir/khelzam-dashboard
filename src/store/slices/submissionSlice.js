@@ -26,6 +26,15 @@ export const fetchAllSubmissions = createAsyncThunk('submissions/fetchAll', asyn
   }
 });
 
+export const deleteSubmission = createAsyncThunk('submissions/delete', async (id, { rejectWithValue }) => {
+  try {
+    await axiosInstance.delete(`/exams/submissions/${id}`);
+    return id;
+  } catch (err) {
+    return rejectWithValue(err.response?.data?.message || 'Failed to delete submission');
+  }
+});
+
 const submissionSlice = createSlice({
   name: 'submissions',
   initialState,
@@ -60,6 +69,9 @@ const submissionSlice = createSlice({
       .addCase(fetchAllSubmissions.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+      })
+      .addCase(deleteSubmission.fulfilled, (state, action) => {
+        state.submissions = state.submissions.filter(sub => sub._id !== action.payload);
       });
   },
 });

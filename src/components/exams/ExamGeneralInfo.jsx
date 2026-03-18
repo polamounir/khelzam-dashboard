@@ -46,6 +46,8 @@ const ExamGeneralInfo = ({ register, errors }) => {
             {errors.endDate && <p className="mt-1 text-xs text-red-500">{errors.endDate.message}</p>}
           </div>
         </div>
+
+        {/* Draft option removed as per requirement */}
       </div>
     </div>
   );

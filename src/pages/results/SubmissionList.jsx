@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchSubmissions, fetchAllSubmissions } from '../../store/slices/submissionSlice';
+import { fetchSubmissions, fetchAllSubmissions, deleteSubmission } from '../../store/slices/submissionSlice';
 import { fetchExams } from '../../store/slices/examSlice';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
@@ -14,7 +14,8 @@ import {
   ExternalLink,
   ChevronRight,
   TrendingDown,
-  TrendingUp
+  TrendingUp,
+  Trash2
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Loader2 } from 'lucide-react';
@@ -53,6 +54,17 @@ const SubmissionList = ({ examId: propExamId, isModal = false }) => {
       return matchesSearch && status === statusFilter.toLowerCase();
     })
     .sort((a, b) => (b.score || 0) - (a.score || 0));
+
+  const handleDelete = async (id) => {
+    if (window.confirm('Are you sure you want to delete this submission?')) {
+      const result = await dispatch(deleteSubmission(id));
+      if (deleteSubmission.fulfilled.match(result)) {
+        toast.success('Submission deleted successfully');
+      } else {
+        toast.error(result.payload || 'Failed to delete submission');
+      }
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -196,9 +208,18 @@ const SubmissionList = ({ examId: propExamId, isModal = false }) => {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <button className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
-                        <ExternalLink className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center justify-end gap-2">
+                        <button className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                          <ExternalLink className="w-4 h-4" />
+                        </button>
+                        <button 
+                          onClick={() => handleDelete(sub._id)}
+                          className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                          title="Delete Submission"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))

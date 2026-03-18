@@ -1,5 +1,0 @@
-text,type,options,correctAnswer,score
-"Describe the purpose of useMemo.","text","","To optimize performance by memoizing expensive calculations.",5
-"Which company developed React?","mcq","Facebook;Google;Microsoft;Apple","Facebook",2
-"Is JavaScript a compiled language?","trueFalse","True;False","False",2
-"Select the frontend frameworks.","multiSelect","React;Vue;Express;Django","['React', 'Vue']",10

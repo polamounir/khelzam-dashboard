@@ -1,0 +1,6 @@
+text,type,options,correctAnswer,score
+"What is the capital of France?","mcq","Paris;London;Berlin;Madrid","Paris",5
+"Which of these are programming languages?","multiSelect","Python;HTML;Java;CSS","Python;Java",10
+"React is a library for building user interfaces.","trueFalse","True;False","True",5
+"What is the square root of 64?","mcq","6;7;8;9","8",5
+"Which planets are known as gas giants?","multiSelect","Earth;Jupiter;Mars;Saturn","Jupiter;Saturn",10
