@@ -1,16 +1,30 @@
-# React + Vite
+# Khelzam Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A fast, modern frontend dashboard built with React and Vite. This application provides an administrative interface for educational platforms, featuring dedicated modules for exam creation and assessment data management.
 
-Currently, two official plugins are available:
+## 🚀 Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+* **Framework:** [React](https://react.dev/)
+* **Build Tool:** [Vite](https://vitejs.dev/)
+* **Language:** JavaScript
+* **Deployment:** [Vercel](https://vercel.com/)
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+* **Exam Management:** Includes dedicated interfaces for exam creation and managing exam tables.
+* **Fast Development:** Utilizes Vite for near-instant Hot Module Replacement (HMR) and optimized build performance.
+* **Code Quality:** Integrated ESLint configuration to maintain clean, type-aware, and consistent code.
+* **Seamless Deployment:** Pre-configured `vercel.json` for streamlined, automated deployment to Vercel environments.
 
-## Expanding the ESLint configuration
+## 📦 Getting Started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Prerequisites
+
+* Node.js (v18 or higher recommended)
+* npm or yarn
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/polamounir/khelzam-dashboard.git](https://github.com/polamounir/khelzam-dashboard.git)
